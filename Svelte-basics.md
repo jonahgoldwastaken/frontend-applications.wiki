@@ -1,0 +1,1 @@
+Voor het leren van Svelte begin ik met de basics.
