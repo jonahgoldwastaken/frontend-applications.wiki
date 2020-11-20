@@ -28,8 +28,6 @@ Components worden bij Svelte in een .svelte bestand geschreven. Dit is vergeljkb
 Styling is standaard scoped, dus elk component kan styling direct voor html tags schrijven die alleen toegepast worden voor de voorkomende tags in die component.
 
 ```html
-<script></script>
-
 <style>
   p {
     font-family: 'Comic sans', sans-serif;
@@ -42,15 +40,13 @@ Styling is standaard scoped, dus elk component kan styling direct voor html tags
 Als je styling globaal wilt instellen, kan dat met de `:global()` css tag, die Svelte je aanbiedt.
 
 ```html
-<script></script>
-
 <style>
   :global(*, *:before, *:after) {
     box-sizing: border-box;
   }
   
   :global(body) {
-    font-family: 'Comic sans', sans-serif;
+    font-family: 'Comic Sans MS', sans-serif;
   }
 </style>
 
@@ -60,6 +56,7 @@ Als je styling globaal wilt instellen, kan dat met de `:global()` css tag, die S
   <p>Comic sans!</p>
 </div>
 ```
+[Voorbeeld in actie](https://svelte.dev/repl/7fd7ffa7d0614c3a9f00477953845dc5?version=3.29.7)
 
 Ik vind dit echt een hele schone manier om global styling te maken. Je hoeft geen apart CSS bestand aan te maken en in je HTML head te zetten. Hert zit gewoon ingebouwd in je Svelte component. Ik heb bijvoorbeeld mijn fonts en wat standaard styling zo in mijn "root" component, het component dat eigenlijk je hele app omvat, gezet.
 
@@ -85,12 +82,13 @@ Erg simpel, en met dat &lt;slot /> element kan ik dus tekst in de h1 zetten met 
 
 ```html
 <script>
-  import H1 from 'components/atoms/H1.svelte'
+  import H1 from './H1.svelte'
 </script>
 
 <section>
-  <H1>Deze tekst komt op de plek van <slot /></H1>
+  <H1>Deze tekst komt op de plek van <slot /> in de H1 component</H1>
 </section>
 ```
+[Voorbeeld in actie](https://svelte.dev/repl/hello-world?version=3)
 
 Het is best vergelijkbaar met props.children in react, maar dan een stuk implicieter en, naar mijn mening, een stuk schoner.
