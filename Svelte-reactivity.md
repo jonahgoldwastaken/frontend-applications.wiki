@@ -131,12 +131,12 @@ Het fijne aan JavaScript frameworks is natuurlijk dat je components op basis van
   }
 </script>
 
-<button on:click={clickHanlder}>{show ? 'Hide' : 'Show'}</button>
+<button on:click={clickHandler}>{show ? 'Hide' : 'Show'}</button>
 {#if show} <!-- Laat alles binnen de if statement alleen zien als de variabele 'show' true is -->
   <p>Kiekeboe!</p>
 {/if}
 ```
-> [Voorbeeld in actie](https://svelte.dev/repl/11e05847bcb5467db89325937116e2d3?version=3.29.7)
+> [Voorbeeld in actie](https://svelte.dev/repl/0b1ccad0922c4ec7bcba7726c4ea9d7b?version=3)
 
 ```html
 <script>
