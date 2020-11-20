@@ -1,1 +1,1 @@
-Welcome to the frontend-applications wiki!
+Welkom op de wiki voor Frontend-applications!
