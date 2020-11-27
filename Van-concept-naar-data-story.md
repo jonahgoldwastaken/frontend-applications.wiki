@@ -72,3 +72,7 @@ Deze lijst heb ik toegepast op de hotspots, waarbij ik de primaire doelgroep hie
 - HvA Amstelcampus: Studenten
 
 Met deze doelgroepen en verdeling ga ik de eerste versie van mijn data story schrijven.
+
+## Aanpak data story
+
+Ik heb de story vrij simpel gehouden. De data leent zich niet voor veel diepgang, dus heb ik alle variabelen die om de data heen spelen tentoongesteld en leesbaar gemaakt. Ik begin met de drie (voor mij) meest belangrijke plekken om te highlighten, namelijk de Dam, het Rijksmuseum en de Melkweg, en geef daarna de agency aan de lezer om zelf uit te gaan zoeken hoe het zit met andere hotspots in Amsterdam.

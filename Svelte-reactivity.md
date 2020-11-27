@@ -157,7 +157,7 @@ Het fijne aan JavaScript frameworks is natuurlijk dat je components op basis van
 
 Ik gebruik de template if statement om mijn toaster [te tonen of te verbergen](https://github.com/theonejonahgold/frontend-applications/blob/78bab0480f2a73fc2317f546b90f1ad2ad633a04/src/components/atoms/Tooltip.svelte#L39) wanneer dat nodig is.
 
-Je kan ook je template genereren met door middel van een for loop, maar die laat ik zien op de [Svelte data](https://github.com/theonejonahgold/frontend-applications/wiki/Svelte-data) pagina.
+Je kan ook je template genereren met door middel van een for loop, maar die laat ik zien op de [Svelte datavisualisatie pagina](https://github.com/theonejonahgold/frontend-applications/wiki/Svelte-datavisualisatie).
 
 [radius]: [https://github.com/theonejonahgold/frontend-applications/blob/main/src/components/atoms/ClockRadius.svelte#L9]
 [angle]: [https://github.com/theonejonahgold/frontend-applications/blob/main/src/components/atoms/ClockAngle.svelte#L13]

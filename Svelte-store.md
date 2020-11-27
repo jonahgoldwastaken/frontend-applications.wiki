@@ -133,7 +133,7 @@ export const distanceRadius = derived(
 )
 ```
 
-Deze variabelen vormen de basis van mijn app, en worden voornamelijk gebruikt voor initialisatie. Daarna neemt namelijk de lokale state het over. Hierover vertel ik meer op de [Svelte data pagina](https://github.com/theonejonahgold/frontend-applications/wiki).
+Deze variabelen vormen de basis van mijn app, en worden voornamelijk gebruikt voor initialisatie. Daarna neemt namelijk de lokale state het over. Hierover vertel ik meer op de [Svelte datavisualisatie pagina](https://github.com/theonejonahgold/frontend-applications/wiki/Svelte-datavisualisatie).
 
 Het is erg fijn om alles op een vaste plek te hebben, in plaats van verspreidt over de gehele app. Zo hoef je geen properties door te passen naar components, maar kan je ze gewoon importeren waar je ze nodig hebt. Je moet altijd wel oppassen dat je niet alles in je store zet, want je kan sommige dingen ook wel in 1 component laten. Daar kwam ik halverwege mijn project achter, waardoor ik mijn store heb gehalveerd van wat het eerst was:
 
@@ -232,4 +232,4 @@ rdwData.subscribe(val => {
 
 Zo zie je maar weer dat je veel toch wel erg specifiek is voor 1 component, of meerdere keren inzetbaar moet zijn en dus niet afgeleid kan zijn van 1 state. Mijn app gebruikt natuurlijk meerdere diagrammen, en die gebruiken allemaal hun eigen state nu, i.p.v. de verouderde store.
 
-Hoe ik die state gebruik om een datavisualisatie te maken, kan je verder zien op mijn [Svelte data pagina](https://github.com/theonejonahgold/frontend-applications/wiki) 
+Hoe ik die state gebruik om een datavisualisatie te maken, kan je verder zien op mijn [Svelte datavisualisatie pagina](https://github.com/theonejonahgold/frontend-applications/wiki/Svelte-datavisualisatie) 
