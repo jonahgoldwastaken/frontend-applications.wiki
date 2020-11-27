@@ -2,7 +2,7 @@
 
 ## Svelte bestandsstructuur
 
-Components worden bij Svelte in een .svelte bestand geschreven. Dit is vergeljkbaar met Vue. De components hebben html, scoped styling en logica in hun script tag zitten.
+Components worden bij Svelte in een .svelte bestand geschreven. Dit is vergelijkbaar met Vue. De components hebben html, scoped styling en logica in hun script tag zitten.
 
 ```html
 <!-- JavaScript goes here-->
