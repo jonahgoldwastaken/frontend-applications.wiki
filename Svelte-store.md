@@ -12,7 +12,7 @@ Svelte store heeft drie soorten state:
 
 Svelte store biedt voor elke soort state een functie die je kan aanroepen en toewijzen aan een variabele.
 
-```js
+```javascript
 import { readable, writable, derived } from 'svelte/store'
 
 export const rdwData = readable(data)
@@ -24,6 +24,7 @@ export const currentHotspot = derived(
     $hotspotData.find(item => item.name === $chosenHotspot)
 )
 ```
+
 In dit voorbeeld hebben we vier state variables: rdwData, hotspotData, chosenHotspot en currentHotspot. De eerste twee zijn readable, de derde writable, en de laatste is een derived state van hotspotData en chosenHotspot. Dat wil zeggen; als een van die twee states veranderd van waarde, krijgt currentHotspot een nieuwe state waarde op basis van de functie die ik meegeef.
 
 ## Store state verkrijgen
@@ -61,6 +62,7 @@ Store variabelen importeer je gewoon in je Svelte components. Het zijn in feite 
 ```
 
 3. Door middel van een impliciete subscription
+
 ```html
 <script>
   import { chosenHotspot } from './data.js'
@@ -71,60 +73,75 @@ Store variabelen importeer je gewoon in je Svelte components. Het zijn in feite 
 <p>{implicitlySubscribed}</p>
 <p>{$chosenHotspot}</p>
 ```
+
 Beide paragraphs zullen worden geüpdate wanneer de chosenHotspot store van waarde veranderd.
 
 ## Svelte store toepassen
 
-Ik heb voor mijn eigen app twee store bestanden aangemaakt: data en clock. Deze twee bestanden hebben hun eigen store variabelen die horen bij de naam van het bestand. In de data store heb ik state voor de data en de variabelen die de data filtert, en voor de clock heb ik state voor de klokvisualisatie.
+Ik heb voor mijn eigen app twee store bestanden aangemaakt: data en clock. Deze twee bestanden hebben hun eigen store variabelen die horen bij de naam van het bestand. In de data store heb ik state voor de data en het aantal keer dat de pagina is geladen (zodat de data tijdig refetcht kan worden), en voor de clock heb ik wat basis state voor de klokvisualisatie.
 
-```js
+```javascript
 // Data store
+import { readable } from 'svelte/store'
+import { parseRDWData } from '../modules/data'
+import hotspots from '../modules/hotspots.json'
+import { retrieveLocalData, storeData } from '../utilities/data'
+
 export const hotspotData = readable(hotspots)
-export const chosenHotspot = writable('Melkweg')
-export const currentHotspot = derived(
-  [hotspotData, chosenHotspot],
-  ([$hotspotData, $chosenHotspot]) =>
-    $hotspotData.find(item => item.name === $chosenHotspot)
-)
 
-export const times = writable([0, 12])
-export const distances = writable([0, 5])
-export const timeType = writable('opening')
-export const showInvalidOpeningHours = writable(true)
+const pageLoadedAmount = () => {
+  const storedAmount = localStorage.getItem('loadAmt')
+  if (+storedAmount > 9) {
+    localStorage.setItem('loadAmt', 0)
+    return 0
+  }
+  localStorage.setItem('loadAmt', +storedAmount + 1)
+  return +storedAmount + 1
+}
 
-export const rdwData = readable([], set => {
-  const storedData = JSON.parse(localStorage.getItem('data'))
-  if (!storedData) parseRDWData().then(set).catch(console.trace)
+export const rdwData = readable(new Promise(() => {}), set => {
+  if (pageLoadedAmount() === 0) {
+    parseRDWData()
+      .then(data => {
+        storeData(data)
+        set(data)
+      })
+      .catch(console.trace)
+  } else {
+  const storedData = retrieveLocalData()
+  if (!storedData)
+    parseRDWData()
+      .then(data => {
+        storeData(data)
+        set(data)
+      })
+      .catch(console.trace)
   else set(storedData)
-  return () => {} // Een function returnen is verplicht, en wordt gerund wanneer het aantal subscribers terug naar 0 gaat. Dit gaat niet gebeuren, dus dat zit wel goed.
-})
-
-export const filteredData = derived(
-  [distances, chosenHotspot, times, timeType, showInvalidOpeningHours, rdwData],
-  ([
-    $distances,
-    $chosenHotspot,
-    $times,
-    $timeType,
-    $showInvalidOpeningHours,
-    $rdwData,
-  ]) =>
-    pipe(
-      filter(filterOnDistanceToHotspot($distances, $chosenHotspot)),
-      filter(filterOnOpeningHours($times, $timeType)),
-      unless(always($showInvalidOpeningHours), filter(filterDataWithValidHours))
-    )($rdwData),
-  []
-)
-
-rdwData.subscribe(val => {
-  if (localStorageIsSupported())
-    localStorage.setItem('data', JSON.stringify(val))
+  // }
 })
 ```
 
-```js
+```javascript
 // Clock store
+import { derived, readable } from 'svelte/store'
+
+export const dimension = readable(960)
+export const radius = derived(dimension, $dimension => $dimension / 2 - 6)
+export const distanceRadius = derived(
+  dimension,
+  $dimension => $dimension / 2 - 76
+)
+```
+
+Deze variabelen vormen de basis van mijn app, en worden voornamelijk gebruikt voor initialisatie. Daarna neemt namelijk de lokale state het over. Hierover vertel ik meer op de [Svelte data pagina](https://github.com/theonejonahgold/frontend-applications/wiki).
+
+Het is erg fijn om alles op een vaste plek te hebben, in plaats van verspreidt over de gehele app. Zo hoef je geen properties door te passen naar components, maar kan je ze gewoon importeren waar je ze nodig hebt. Je moet altijd wel oppassen dat je niet alles in je store zet, want je kan sommige dingen ook wel in 1 component laten. Daar kwam ik halverwege mijn project achter, waardoor ik mijn store heb gehalveerd van wat het eerst was:
+
+```javascript
+import { lineRadial, scaleLinear } from 'd3'
+import { derived, readable, writable } from 'svelte/store'
+import { chosenHotspot, distances, times, timeType } from './data'
+
 export const dimension = readable(960)
 export const radius = derived(dimension, $dimension => $dimension / 2 - 30)
 export const distanceRadius = derived(
@@ -156,62 +173,63 @@ export const currentParkingArea = writable({})
 export const tooltipVisible = writable(false)
 ```
 
-Al deze variabelen gebruik op verschillende plekken in de app. Wanneer je bijvoorbeeld naar een nieuwe sectie in het artikel scrollt, worden wat filter-variabelen aangepast, waardoor de rdwData opnieuw wordt gefilterd en filteredData een nieuwe waarde krijgt. Of wanneer je over een parkeergebied in de datavisualisatie hovert, wordt de tooltipVisible op true gezet en krijg je een mooie tooltip te zien in de datavisualisatie. hotSpots worden ook op verschillende plekken gebruikt, waaronder de datavisualisatie zelf.
+```javascript
 
-Het is erg fijn om alles op een vaste plek te hebben, in plaats van verspreidt over de gehele app. Zo hoef je geen properties door te passen naar components, maar kan je ze gewoon importeren waar je ze nodig hebt. Je moet altijd wel oppassen dat je niet alles in je store zet, want je kan sommige dingen ook wel in 1 component laten.
+import { always, filter, pipe, unless } from 'ramda'
+import { derived, readable, writable } from 'svelte/store'
+import { parseRDWData } from '../modules/data'
+import hotspots from '../modules/hotspots.json'
+import {
+  filterDataWithValidHours,
+  filterOnDistanceToHotspot,
+  filterOnOpeningHours,
+} from '../utilities/clock'
+import { localStorageIsSupported } from '../utilities/data'
 
-Voor mijn ClockData component, waar ik al mijn parkeergebieden plot op de grafiek, gebruik ik variabelen van beide stores die ik van daaruit importeer:
+export const hotspotData = readable(hotspots)
+export const chosenHotspot = writable('Melkweg')
+export const currentHotspot = derived(
+  [hotspotData, chosenHotspot],
+  ([$hotspotData, $chosenHotspot]) =>
+    $hotspotData.find(item => item.name === $chosenHotspot)
+)
 
-```html
-<script>
-  import {
-    currentParkingArea,
-    radialLine,
-    tooltipVisible,
-  } from '../../store/clock'
-  import { filteredData, timeType } from '../../store/data'
+export const times = writable([0, 12])
+export const distances = writable([0, 5])
+export const timeType = writable('opening')
+export const showInvalidOpeningHours = writable(true)
 
-  let group
+export const rdwData = readable([], set => {
+  const storedData = JSON.parse(localStorage.getItem('data'))
+  if (!storedData) parseRDWData().then(set).catch(console.trace)
+  else set(storedData)
+  return () => {}
+})
 
-  function mouseOverHandler(data) {
-    return () => {
-      currentParkingArea.set(data)
-      tooltipVisible.set(true)
-    }
-  }
+export const filteredData = derived(
+  [distances, chosenHotspot, times, timeType, showInvalidOpeningHours, rdwData],
+  ([
+    $distances,
+    $chosenHotspot,
+    $times,
+    $timeType,
+    $showInvalidOpeningHours,
+    $rdwData,
+  ]) =>
+    pipe(
+      filter(filterOnDistanceToHotspot($distances, $chosenHotspot)),
+      filter(filterOnOpeningHours($times, $timeType)),
+      unless(always($showInvalidOpeningHours), filter(filterDataWithValidHours))
+    )($rdwData),
+  []
+)
 
-  function mouseOutHandler() {
-    tooltipVisible.set(false)
-  }
-</script>
-
-<style>
-  .data-group {
-    pointer-events: none;
-  }
-  .dot {
-    pointer-events: all;
-  }
-  .dot-has-time {
-    fill: black;
-  }
-  .dot-has-no-time {
-    fill: darkgray;
-  }
-</style>
-
-<g bind:this={group} class="data-group">
-  {#each $filteredData as datum, index (datum.id + datum.description + index)}
-    <circle
-      class="dot"
-      on:mouseover={mouseOverHandler(datum)}
-      on:mouseout={mouseOutHandler}
-      class:dot-has-time={($timeType === 'opening' && datum.openingHours[0]) || ($timeType === 'closing' && datum.openingHours[1])}
-      class:dot-has-no-time={($timeType === 'opening' && !datum.openingHours[0]) || ($timeType === 'closing' && !datum.openingHours[1])}
-      transform="translate({$radialLine([datum]).slice(1).slice(0, -1)})"
-      r="4" />
-  {/each}
-</g>
+rdwData.subscribe(val => {
+  if (localStorageIsSupported())
+    localStorage.setItem('data', JSON.stringify(val))
+})
 ```
 
-De circles gebruiken timeType en radialLine om de css class en locatie te bepalen, en gebruiken tooltipVisisble en currentParkingArea om d.m.v. hover states de tooltip met het juiste parkeergebied te tonen.
+Zo zie je maar weer dat je veel toch wel erg specifiek is voor 1 component, of meerdere keren inzetbaar moet zijn en dus niet afgeleid kan zijn van 1 state. Mijn app gebruikt natuurlijk meerdere diagrammen, en die gebruiken allemaal hun eigen state nu, i.p.v. de verouderde store.
+
+Hoe ik die state gebruik om een datavisualisatie te maken, kan je verder zien op mijn [Svelte data pagina](https://github.com/theonejonahgold/frontend-applications/wiki) 
