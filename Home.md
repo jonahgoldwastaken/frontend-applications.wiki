@@ -9,9 +9,7 @@ Welkom op mijn wiki voor Frontend Applications! Op deze wiki vertel ik je veel o
 - [Coolste component](https://github.com/theonejonahgold/frontend-applications/wiki/Coolste-component)
 
 ### Concept
+- [Debriefing](https://github.com/theonejonahgold/frontend-applications/wiki/Debriefing)
+- [Concept](https://github.com/theonejonahgold/frontend-applications/wiki/Concept)
 - [Van concept naar data story](https://github.com/theonejonahgold/frontend-applications/wiki/Van-concept-naar-data-story)
 - [Datavisualisatie met svelte](https://github.com/theonejonahgold/frontend-applications/wiki/Svelte-datavisualisatie)
-
-### Pagina's van andere wiki's
-- <a href="https://github.com/theonejonahgold/frontend-data/wiki/Debriefing-🐒" target="_blank">Debriefing</a>
-- <a href="https://github.com/theonejonahgold/frontend-data/wiki/Concept-🦧" target="_blank">Concept</a>
